@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="370" viewBox="0 0 1080 370" role="img" aria-label="Casebook benchmark">
+<rect width="1080" height="370" rx="24" fill="#111923"/>
+<g font-family="Arial, sans-serif" fill="#f3f6fc">
+<text x="48" y="62" font-size="19" letter-spacing="4" fill="#69e0bd">SUPPORT AUTOMATION</text>
+<text x="45" y="136" font-size="54" font-weight="bold" letter-spacing="-2">Casebook</text>
+<text x="48" y="195" font-size="21" fill="#c6ced9">Correct drafts out of 30</text>
+<path d="M48 278H1032" stroke="#334153"/>
+<text x="48" y="329" fill="#bfc9d8" font-size="21">10 extra unsupported tickets   /   BM25 proposed 2 drafts   /   Hybrid proposed 0</text><text x="450" y="76" font-size="21">BM25</text>
+<rect x="633" y="58" width="295" height="18" rx="8" fill="#293748"/>
+<rect x="633" y="58" width="284.4642857142857" height="18" rx="8" fill="#6c819c"/>
+<text x="1032" y="76" text-anchor="end" font-size="22">27</text><text x="450" y="143" font-size="21">Hybrid</text>
+<rect x="633" y="125" width="295" height="18" rx="8" fill="#293748"/>
+<rect x="633" y="125" width="295.0" height="18" rx="8" fill="#69e0bd"/>
+<text x="1032" y="143" text-anchor="end" font-size="22">28</text></g></svg>

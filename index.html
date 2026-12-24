@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Casebook · Review console</title><style>
+:root{--bg:#f4f3ee;--fg:#1c2620;--paper:#fffffb;--line:#d8dcd4;--muted:#606e65;--accent:#1b6547;}
+*{box-sizing:border-box}body{margin:auto;max-width:1200px;padding:0 4vw 60px;background:var(--bg);color:var(--fg);font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,sans-serif;min-height:100vh}header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{padding:24px 0;border-bottom:1px solid var(--line)}header b{letter-spacing:-.8px;font-size:21px}header b:before{content:"";display:inline-block;width:19px;height:19px;background:repeating-linear-gradient(120deg,var(--accent) 0 3px,transparent 3px 5px);border-radius:50%;vertical-align:-2px;margin-right:10px}small,label,.tag{font:11px/1.6 ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}h1{font-weight:520;font-size:clamp(38px,5vw,68px);margin:36px 0 12px;letter-spacing:-.058em;line-height:1.08}p{color:var(--muted);margin:0 0 24px}article,aside{background:var(--paper);padding:24px;border:1px solid var(--line);border-radius:22px;min-width:0}main{display:grid;grid-template-columns:1.8fr 1fr;gap:16px;margin:18px 0}button,select,input,textarea{font:inherit;font-size:14px;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:11px 15px;max-width:100%}button,select{cursor:pointer}button:disabled{opacity:.35;cursor:default}button:hover:enabled,select:hover{border-color:var(--accent)}.active,button.primary{background:var(--accent);color:var(--bg);font-weight:600}h2{letter-spacing:-.04em;font-weight:520;margin:10px 0 18px;font-size:26px;line-height:1.25}strong{font-weight:550;font-variant-numeric:tabular-nums}.metric{font-size:34px;letter-spacing:-1px}.rule{padding:14px 0;border-top:1px solid var(--line)}.accent{color:var(--accent)}input[type=range]{width:100%;padding:0;accent-color:var(--accent)}svg,canvas{width:100%;display:block}footer{color:var(--muted);font-size:13px;padding:12px 0}button{transition:background .2s,border-color .2s} @media(max-width:760px){main{grid-template-columns:1fr}article,aside{padding:17px}.row{gap:8px}}
+
+textarea{width:100%;margin:12px 0;resize:vertical;font-size:18px}main{grid-template-columns:1fr 1.3fr}h1{font-family:Georgia,serif}#examples button{font-size:12px;padding:6px 10px}#examples{justify-content:start;margin-bottom:20px}ol{padding-left:22px}li{margin:20px 0}#status{padding:5px 12px;background:#dfefe4;border-radius:24px} @media(max-width:760px){main{grid-template-columns:1fr}}
+</style></head>
+<body><header><b>Casebook</b><small>Review console</small></header>
+<h1>Check the source.</h1><p>Each proposed answer uses exact policy excerpts. Review the evidence before deciding.</p>
+<main><article><label for="query">Incoming request</label><textarea rows="5" id="query" maxlength="1000">How many days of audit history?</textarea><div class="row" id="examples"></div>
+<div class="row rule"><button class="primary" id="submit">Draft response ↗</button><button id="reset">New case</button></div>
+<label for="key">Case reference</label><div class="row"><input id="key" maxlength="64" size="17"><button id="read">Resume</button></div></article>
+<aside aria-live="polite"><div class="row"><small>Review desk</small><small id="status">Ready</small></div>
+<h2 id="title">Awaiting a request</h2><ol id="steps"></ol><p id="reason">Try one of the sample requests or enter your own.</p>
+<div id="actions" class="row" hidden><button id="approve" class="primary">Approve draft</button><button id="reject">Reject</button></div>
+<div class="rule"><small>Top matches · retrieval score</small><div id="rank"></div></div></aside></main>
+<footer>Local simulation · No email is sent. To resume a case, enter its reference and select Resume. Use sample data only.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let loaded='';
+function reset(){
+ $('key').value='C-'+crypto.randomUUID().slice(0,8);loaded='';$('query').value='';
+ $('status').textContent='Ready';$('title').textContent='Awaiting a request';$('reason').textContent='';$('rank').replaceChildren();$('steps').replaceChildren();$('actions').style.display='none'
+}
+const example=$('query').value;reset();$('query').value=example;
+for(const [name,q] of Object.entries({Retention:example,Limits:'Our API hits 429',Billing:'My card shows a duplicate charge',Unknown:'Where is my parcel?'})){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{reset();$('query').value=q};$('examples').append(b)
+}
+$('reset').onclick=reset;
+$('key').oninput=$('query').oninput=()=>{$('actions').style.display='none'};
+async function run(action){
+ const id=$('key').value, text=$('query').value;
+ if(['approve','reject'].includes(action)&&id!==loaded)return;
+ $('actions').style.display='none';
+ try{
+ const response=await fetch('/case',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,id,text})});
+ const r=await response.json();if(id!==$('key').value||text!==$('query').value)return;
+ if(r.error)throw Error(r.error);loaded=id;
+ if(action==='read')$('query').value='';
+ $('status').textContent=r.state;$('title').textContent=r.title||'Route to a specialist';$('reason').textContent=r.reason;
+ $('steps').replaceChildren();$('rank').replaceChildren();
+ for(const step of r.steps){let li=document.createElement('li');li.textContent=step.text;let ref=document.createElement('small');ref.textContent=step.source;li.append(document.createElement('br'),ref);$('steps').append(li)}
+ for(const [code,score] of r.ranking){let line=document.createElement('div');line.textContent=code+' · '+score.toFixed(3);$('rank').append(line)}
+ $('actions').style.display=r.state==='pending'?'flex':'none'
+ }catch(e){$('status').textContent='Error';$('reason').textContent=e.message}
+}
+for(const a of ['submit','read','approve','reject'])$(a).onclick=()=>run(a)
+</script>
+</body></html>
