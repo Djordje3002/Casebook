@@ -1,30 +1,45 @@
-# Casebook
+# Casebook · Policy retrieval and human review
 
-A local support assistant that retrieves scoped policies, drafts answers with exact citations and waits for a reviewer. A policy edit invalidates an outstanding approval. Python and SQLite run the full workflow offline.
+[**Preview the interface](https://djordje3002.github.io/Casebook/) · [Run the full workflow](#try-the-review-console) · [Retrieval code](engine.py) · [Evaluation](#evaluation)
 
-![Benchmark comparing correct support drafts](benchmark.svg)
+How long should audit history be retained? In Casebook the answer depends on the workspace. A Python and SQLite service retrieves the applicable policy, copies the cited steps into a draft and waits for a human decision.
+
+**On 40 synthetic tickets**, the hybrid retriever drafted 28 of 30 supported answers correctly and accepted none of the 10 unsupported requests. This small, hand-written test set measures the prototype only.
+
+![Correct drafts on 30 supported tickets and false accepts on ten unsupported tickets](benchmark.svg)
 
 ## Try the review console
 
-Use Python 3.9+ with no additional packages.
+**GitHub Pages shows the interface only.** Drafting, resuming and reviewing cases require the local Python server. With Python 3.9 or newer, run these commands in the repository root. The default workflow uses only the standard library.
 
-```bash
+```sh
+python3 -m unittest -v
 python3 app.py
 ```
 
-Open [the local console](http://127.0.0.1:8765). Submit the retention example. The Amber workspace returns a 30-day policy. Copy the case reference, reload, resume the case and approve it. Start the server with `--team blue` to try the same question under the 90-day policy. Use separate ports when running both.
+Open [the local console](http://127.0.0.1:8765/). Choose **Retention**, then **Draft response**. Check the cited paragraph before approving. Copy the case reference and use **Resume** after reloading to verify persistence.
 
-For a terminal demo, use a fresh case ID for each request.
+| Same question, different workspace | Expected answer | Citation |
+| --- | --- | --- |
+| Amber, the default | 30 days | RET-A v2 §1 |
+| Blue, started with `python3 app.py --team blue --port 8766` | 90 days | RET-B v8 §1 |
+
+Use [the second console](http://127.0.0.1:8766/) for Blue and start a fresh case. Both example policies live in [policies.json](policies.json). If a policy changes while a draft is pending, the service marks the draft stale at review time.
+
+### Terminal example
+
+Use a fresh ID for each new ticket. The example below selects policy **RATE-07** and goes from `pending` to `approved`.
 
 ```bash
 python3 app.py --action submit --id case42 --text "Our API hits 429"
 python3 app.py --action read --id case42
 python3 app.py --action approve --id case42
 python3 evaluate.py
-python3 -m unittest -v
 ```
 
 ## Decision path
+
+[engine.py](engine.py) handles retrieval and state transitions. [app.py](app.py) exposes the same operations through the local server and the command line.
 
 1. Filter the catalog by workspace and retirement status **before** fitting the index. Shared documents are visible to both workspaces.
 2. Score policy text with BM25. Independently match the request to labeled example tickets using TF-IDF word and character trigram cosine similarity. Fuse the bounded lexical score and nearest-example similarity with weights 0.45 and 0.55.
@@ -50,4 +65,4 @@ With an existing Ollama installation and a downloaded model, pass its local name
 
 ## Scope
 
-This is a single-operator demo with fictional policies. The startup flag chooses the workspace. It has no user authentication, role management, encrypted case store or delivery integration. Use example text only. SQLite stores a request hash, citations, rankings and state rather than the raw ticket. The local database is disposable. The synchronous model call can block the demo server.
+This is a single-operator demo with fictional policies. The startup flag chooses the workspace. It has no user authentication, role management, encrypted case store or delivery integration. Use example text only. SQLite stores a request hash, citations, rankings and state and omits the raw ticket. The local database is disposable. The synchronous model call can block the demo server.
