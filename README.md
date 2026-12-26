@@ -1,12 +1,20 @@
-# Casebook · Policy retrieval and human review
+<h1 align="center">Casebook</h1>
 
-[**Preview the interface](https://djordje3002.github.io/Casebook/) · [Run the full workflow](#try-the-review-console) · [Retrieval code](engine.py) · [Evaluation](#evaluation)
+<p align="center">Retrieve the policy for the right workspace, draft a cited reply and wait for a human decision.</p>
 
-How long should audit history be retained? In Casebook the answer depends on the workspace. A Python and SQLite service retrieves the applicable policy, copies the cited steps into a draft and waits for a human decision.
+<p align="center"><a href="https://djordje3002.github.io/Casebook/"><strong>Preview the console ↗</strong></a> &nbsp; · &nbsp; Python · SQLite · Hybrid retrieval</p>
 
-**On 40 synthetic tickets**, the hybrid retriever drafted 28 of 30 supported answers correctly and accepted none of the 10 unsupported requests. This small, hand-written test set measures the prototype only.
+**Read-only preview** · [Run locally](#try-the-review-console) to draft, resume and approve cases.
 
-![Correct drafts on 30 supported tickets and false accepts on ten unsupported tickets](benchmark.svg)
+[![Correct drafts on 30 supported tickets and false accepts on ten unsupported tickets](benchmark.svg)](https://djordje3002.github.io/Casebook/)
+
+[Retrieval code](engine.py) · [Evaluation](#evaluation)
+
+## One question, two valid answers
+
+Ask how long to retain audit history. The fictional Amber workspace requires **30 days** and Blue requires **90 days**. Casebook filters policies by workspace before retrieval, then shows the relevant passage to the reviewer.
+
+On **40 synthetic tickets**, the hybrid system drafted 28 of 30 supported answers correctly and accepted none of the 10 unsupported requests. This small, hand-written evaluation measures the prototype only.
 
 ## Try the review console
 
@@ -66,3 +74,5 @@ With an existing Ollama installation and a downloaded model, pass its local name
 ## Scope
 
 This is a single-operator demo with fictional policies. The startup flag chooses the workspace. It has no user authentication, role management, encrypted case store or delivery integration. Use example text only. SQLite stores a request hash, citations, rankings and state and omits the raw ticket. The local database is disposable. The synchronous model call can block the demo server.
+
+[Preview the console ↗](https://djordje3002.github.io/Casebook/) · [Project index](https://github.com/Djordje3002#project-index)
